@@ -145,10 +145,29 @@ export default function ProductosData() {
         return idMatch && tituloMatch && categoriaMatch && masVendidoMatch;
     });
 
+    // Vacío cuando el producto no tiene ese dato definido (para no confundirlo con 0).
+    const numeroOVacio = (valor) => (valor === null || valor === undefined || valor === '' ? '' : Number(valor));
+
+    const nombreCategoria = (idCategoria) =>
+        categorias.find(cat => String(cat.idCategoria) === String(idCategoria))?.categoria || '';
+
+    // Stock × costo, redondeado a 2 decimales. Vacío si falta alguno de los dos.
+    const valorInventario = (item) => {
+        const stock = numeroOVacio(item.stock);
+        const costo = numeroOVacio(item.costo);
+        return stock === '' || costo === '' ? '' : Math.round(stock * costo * 100) / 100;
+    };
+
     const descargarExcel = () => {
         const data = productosFiltrados.map(item => ({
             IdProducto: item.idProducto,
             Titulo: item.titulo,
+            Categoria: nombreCategoria(item.idCategoria),
+            'Stock actual': numeroOVacio(item.stock),
+            'Stock mínimo': numeroOVacio(item.stockMinimo),
+            'Stock máximo': numeroOVacio(item.stockMaximo),
+            'Costo unitario': numeroOVacio(item.costo),
+            'Valor inventario': valorInventario(item),
             Descripcion: item.descripcion,
             Precio: item.precio,
             Fecha: item.createdAt,
@@ -159,6 +178,13 @@ export default function ProductosData() {
             Imagen4: item.imagen4,
 
         }));
+
+        const sumar = (columna) => data.reduce((total, fila) => total + (fila[columna] || 0), 0);
+        data.push({
+            Titulo: 'TOTAL',
+            'Stock actual': sumar('Stock actual'),
+            'Valor inventario': Math.round(sumar('Valor inventario') * 100) / 100,
+        });
 
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
@@ -173,6 +199,7 @@ export default function ProductosData() {
         const columns = [
             { title: 'IdProducto', dataKey: 'idProducto' },
             { title: 'Titulo', dataKey: 'titulo' },
+            { title: 'Stock actual', dataKey: 'stock' },
             { title: 'Descripcion', dataKey: 'descripcion' },
             { title: 'Precio', dataKey: 'precio' },
             { title: 'MasVendido', dataKey: 'masVendido' },
@@ -182,6 +209,7 @@ export default function ProductosData() {
         const data = productosFiltrados.map(item => ({
             IdProducto: item.idProducto,
             Titulo: item.titulo,
+            Stock: numeroOVacio(item.stock),
             Descripcion: item.descripcion,
             Precio: item.precio,
             MasVendido: item.masVendido,
