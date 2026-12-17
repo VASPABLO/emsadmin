@@ -171,12 +171,6 @@ export default function ProductosData() {
             Descripcion: item.descripcion,
             Precio: item.precio,
             Fecha: item.createdAt,
-            MasVendido: item.masVendido,
-            Imagen1: item.imagen1,
-            Imagen2: item.imagen2,
-            Imagen3: item.imagen3,
-            Imagen4: item.imagen4,
-
         }));
 
         const sumar = (columna) => data.reduce((total, fila) => total + (fila[columna] || 0), 0);
